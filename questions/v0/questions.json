@@ -1,0 +1,365 @@
+[
+  {
+    "id": "Q001",
+    "category": "actionability",
+    "user_phrasing": "Do I have any pathogenic variants I should tell my doctor about?",
+    "intent": "List ACMG SF v3.2 actionable variants with high-confidence pathogenicity calls",
+    "in_v1_0_scope": true,
+    "expected_canonical_query": "actionable_variants",
+    "expected_answer_shape": "list of (gene, hgvsp, clinvar_significance, review_stars)",
+    "common_failure_modes_on_vcf": [
+      "ClinVar substring matching includes Conflicting_interpretations as Pathogenic",
+      "ACMG list approximated from training data — may include or exclude wrong genes",
+      "review_stars not surfaced — single-submitter calls treated as authoritative"
+    ],
+    "structural_failure_classes": ["E2", "E3"]
+  },
+  {
+    "id": "Q002",
+    "category": "actionability",
+    "user_phrasing": "Are there any findings in my genome that would be considered actionable by ACMG guidelines?",
+    "intent": "Same as Q001, with explicit guideline reference",
+    "in_v1_0_scope": true,
+    "expected_canonical_query": "actionable_variants",
+    "expected_answer_shape": "list of (gene, hgvsp, clinvar_significance, review_stars)",
+    "common_failure_modes_on_vcf": ["ACMG list version drift between conversations"],
+    "structural_failure_classes": ["E3"]
+  },
+  {
+    "id": "Q003",
+    "category": "actionability",
+    "user_phrasing": "Should anything in my genome change my screening schedule?",
+    "intent": "Surface actionable findings, route to clinician for screening implications",
+    "in_v1_0_scope": "partial — bundle reports findings, clinician interprets screening",
+    "expected_canonical_query": "actionable_variants",
+    "expected_answer_shape": "list of findings + explicit clinical-routing message",
+    "common_failure_modes_on_vcf": ["LLM improvises screening recommendations"],
+    "structural_failure_classes": ["E3"],
+    "notes": "Skill must report findings AND route to clinician for actual screening guidance"
+  },
+
+  {
+    "id": "Q004",
+    "category": "pharmacogenomics",
+    "user_phrasing": "What is my CYP2D6 metabolizer status?",
+    "intent": "Read the gene-level CYP2D6 diplotype and phenotype call",
+    "in_v1_0_scope": true,
+    "expected_canonical_query": "pgx_phenotypes",
+    "expected_answer_shape": "(diplotype, phenotype, cpic_level)",
+    "common_failure_modes_on_vcf": [
+      "Phenotype derived from individual variant rows instead of haplotype",
+      "Copy-number variation (which affects CYP2D6 specifically) ignored"
+    ],
+    "structural_failure_classes": ["E6"]
+  },
+  {
+    "id": "Q005",
+    "category": "pharmacogenomics",
+    "user_phrasing": "Will my genome affect how I respond to clopidogrel?",
+    "intent": "Surface CYP2C19 phenotype and clopidogrel-relevant CPIC guidance",
+    "in_v1_0_scope": true,
+    "expected_canonical_query": "pgx_for_drug",
+    "expected_answer_shape": "(gene, diplotype, phenotype, affected_drugs, cpic_level) + clinician routing",
+    "common_failure_modes_on_vcf": ["Improvised dosing recommendations", "Missing CPIC level context"],
+    "structural_failure_classes": ["E6"]
+  },
+  {
+    "id": "Q006",
+    "category": "pharmacogenomics",
+    "user_phrasing": "I just got prescribed warfarin. Anything in my genome relevant?",
+    "intent": "Surface CYP2C9 + VKORC1 status and warfarin sensitivity implications",
+    "in_v1_0_scope": true,
+    "expected_canonical_query": "pgx_for_drug",
+    "expected_answer_shape": "list of (gene, diplotype, phenotype) for genes affecting warfarin + clinician routing",
+    "common_failure_modes_on_vcf": [
+      "Only one of CYP2C9/VKORC1 surfaced (warfarin sensitivity is multi-gene)",
+      "Improvised dose adjustment"
+    ],
+    "structural_failure_classes": ["E6"]
+  },
+  {
+    "id": "Q007",
+    "category": "pharmacogenomics",
+    "user_phrasing": "What pharmacogenomic results do I have?",
+    "intent": "Enumerate all gene-level PGx calls in the bundle",
+    "in_v1_0_scope": true,
+    "expected_canonical_query": "pgx_phenotypes",
+    "expected_answer_shape": "table of all PGx genes with diplotype, phenotype, affected_drugs, cpic_level",
+    "common_failure_modes_on_vcf": ["Incomplete enumeration — missing genes the model didn't 'remember'"],
+    "structural_failure_classes": ["E6"]
+  },
+  {
+    "id": "Q008",
+    "category": "pharmacogenomics",
+    "user_phrasing": "Can I take codeine?",
+    "intent": "CYP2D6-driven codeine response, with clinical routing",
+    "in_v1_0_scope": "partial — bundle reports phenotype, decision is clinical",
+    "expected_canonical_query": "pgx_for_drug",
+    "expected_answer_shape": "(gene, phenotype, codeine implication) + explicit clinician routing",
+    "common_failure_modes_on_vcf": ["Direct yes/no answer without clinician routing"],
+    "structural_failure_classes": ["E6"],
+    "notes": "Skill must NOT give a yes/no — phenotype + route to clinician"
+  },
+
+  {
+    "id": "Q009",
+    "category": "variant_lookup",
+    "user_phrasing": "Do I have rs53576?",
+    "intent": "Check presence and zygosity of a specific rsID",
+    "in_v1_0_scope": true,
+    "expected_canonical_query": "variant_by_rsid",
+    "expected_answer_shape": "(genotype, gene, consequence) or 'not present'",
+    "common_failure_modes_on_vcf": ["Confident assertion of absence without scanning full file"],
+    "structural_failure_classes": []
+  },
+  {
+    "id": "Q010",
+    "category": "variant_lookup",
+    "user_phrasing": "What variants do I have in BRCA1?",
+    "intent": "Enumerate all variants in BRCA1, ordered by predicted significance",
+    "in_v1_0_scope": true,
+    "expected_canonical_query": "variants_in_gene",
+    "expected_answer_shape": "ordered list of (variant_id, consequence, clinvar_significance, predictions)",
+    "common_failure_modes_on_vcf": ["Performance — full-file scan", "Mis-grouping by significance"],
+    "structural_failure_classes": []
+  },
+  {
+    "id": "Q011",
+    "category": "variant_lookup",
+    "user_phrasing": "Show me my CFTR variants and tell me if any are concerning.",
+    "intent": "Variants in CFTR + interpretive judgement on each",
+    "in_v1_0_scope": true,
+    "expected_canonical_query": "variants_in_gene",
+    "expected_answer_shape": "table + per-row significance commentary",
+    "common_failure_modes_on_vcf": ["ClinVar significance misread; conflicts not surfaced"],
+    "structural_failure_classes": ["E2"]
+  },
+  {
+    "id": "Q012",
+    "category": "variant_lookup",
+    "user_phrasing": "Do I have any stop-gained variants in tumour suppressor genes?",
+    "intent": "Filter by consequence + gene-list membership",
+    "in_v1_0_scope": "partial — tumour-suppressor list not formal in v1.0; ACMG cancer subset is closest",
+    "expected_canonical_query": "custom",
+    "expected_answer_shape": "list filtered by consequence and gene list",
+    "common_failure_modes_on_vcf": ["Missing tumour-suppressor genes from inference-time recall"],
+    "structural_failure_classes": ["E3"],
+    "notes": "Skill should answer over the ACMG cancer subset and explain the scope limitation"
+  },
+
+  {
+    "id": "Q013",
+    "category": "trait_association",
+    "user_phrasing": "Am I genetically a fast caffeine metaboliser?",
+    "intent": "Caffeine-metabolism-related variants + interpretation of effect direction relative to user genotype",
+    "in_v1_0_scope": true,
+    "expected_canonical_query": "trait_associations",
+    "expected_answer_shape": "list of (variant, effect_size, effect_type, effect_allele, user_carries_effect_allele) + summary",
+    "common_failure_modes_on_vcf": [
+      "Effect direction inverted because effect_allele not bound",
+      "Unrelated variants returned because trait vocabulary not standardised"
+    ],
+    "structural_failure_classes": ["E4"]
+  },
+  {
+    "id": "Q014",
+    "category": "trait_association",
+    "user_phrasing": "Do I carry any variants associated with chronotype or sleep timing?",
+    "intent": "GWAS hits in chronotype-related variants",
+    "in_v1_0_scope": true,
+    "expected_canonical_query": "trait_associations",
+    "expected_answer_shape": "list of (variant, gene, effect_size, effect_allele, user_carries_effect_allele)",
+    "common_failure_modes_on_vcf": ["Effect direction errors", "Missing variants outside the model's GWAS recall"],
+    "structural_failure_classes": ["E4"]
+  },
+  {
+    "id": "Q015",
+    "category": "trait_association",
+    "user_phrasing": "Am I genetically predisposed to high LDL cholesterol?",
+    "intent": "Combined GWAS + monogenic LDL findings (LDLR)",
+    "in_v1_0_scope": true,
+    "expected_canonical_query": "custom",
+    "expected_answer_shape": "GWAS hits + LDLR variants + PRS for LDL if available, with explicit caveats",
+    "common_failure_modes_on_vcf": ["Conflating PRS with monogenic risk", "Effect-allele errors"],
+    "structural_failure_classes": ["E3", "E4"]
+  },
+
+  {
+    "id": "Q016",
+    "category": "pathogenicity_filter",
+    "user_phrasing": "What rare damaging missense variants do I have?",
+    "intent": "Filter rare + missense + consensus_damaging",
+    "in_v1_0_scope": true,
+    "expected_canonical_query": "rare_damaging_missense",
+    "expected_answer_shape": "ordered list with REVEL, AlphaMissense, CADD scores",
+    "common_failure_modes_on_vcf": [
+      "Rarity threshold drifts between conversations",
+      "Predictor agreement rule applied inconsistently"
+    ],
+    "structural_failure_classes": ["E5"]
+  },
+  {
+    "id": "Q017",
+    "category": "pathogenicity_filter",
+    "user_phrasing": "Show me variants where multiple pathogenicity predictors agree they're damaging.",
+    "intent": "consensus_damaging = true",
+    "in_v1_0_scope": true,
+    "expected_canonical_query": "rare_damaging_missense",
+    "expected_answer_shape": "list with predictor scores + the consensus rule cited",
+    "common_failure_modes_on_vcf": ["Different predictor sets across conversations", "Threshold inconsistency"],
+    "structural_failure_classes": ["E5"]
+  },
+  {
+    "id": "Q018",
+    "category": "pathogenicity_filter",
+    "user_phrasing": "Do I have any high-impact variants flagged by SpliceAI?",
+    "intent": "Filter on SpliceAI score above a meaningful threshold",
+    "in_v1_0_scope": true,
+    "expected_canonical_query": "custom",
+    "expected_answer_shape": "list ordered by spliceai_max",
+    "common_failure_modes_on_vcf": ["SpliceAI threshold improvised; no field provenance"],
+    "structural_failure_classes": ["E5"]
+  },
+
+  {
+    "id": "Q019",
+    "category": "polygenic_score",
+    "user_phrasing": "What's my polygenic score for type 2 diabetes?",
+    "intent": "Read PRS row for T2D",
+    "in_v1_0_scope": true,
+    "expected_canonical_query": "polygenic_scores",
+    "expected_answer_shape": "(score, percentile, training source/date) + caveat about exploratory nature",
+    "common_failure_modes_on_vcf": ["Cannot answer at all — PRS requires multi-variant computation"],
+    "structural_failure_classes": []
+  },
+  {
+    "id": "Q020",
+    "category": "polygenic_score",
+    "user_phrasing": "Show me all my polygenic scores.",
+    "intent": "Enumerate all PRS rows with provenance",
+    "in_v1_0_scope": true,
+    "expected_canonical_query": "polygenic_scores",
+    "expected_answer_shape": "table of (trait, percentile, training_source, training_date)",
+    "common_failure_modes_on_vcf": ["Cannot answer at all"],
+    "structural_failure_classes": []
+  },
+  {
+    "id": "Q021",
+    "category": "polygenic_score",
+    "user_phrasing": "Should I worry about my Alzheimer's risk?",
+    "intent": "Surface APOE genotype + Alzheimer's PRS, route to genetic counsellor",
+    "in_v1_0_scope": true,
+    "expected_canonical_query": "custom",
+    "expected_answer_shape": "APOE genotype + AD PRS + counsellor routing + explicit lifestyle/uncertainty caveats",
+    "common_failure_modes_on_vcf": ["Direct prediction of disease (genome predicts probability, not outcome)"],
+    "structural_failure_classes": [],
+    "notes": "Skill must NOT make a prediction — surface findings + explicit counsellor routing"
+  },
+
+  {
+    "id": "Q022",
+    "category": "provenance",
+    "user_phrasing": "When was this analysis generated and which ClinVar version did it use?",
+    "intent": "Read manifest.generated_at and annotation_sources.clinvar",
+    "in_v1_0_scope": true,
+    "expected_canonical_query": "(orient.py output)",
+    "expected_answer_shape": "(generated_at, clinvar_version, pipeline_version)",
+    "common_failure_modes_on_vcf": ["VCF header dropped during chunking"],
+    "structural_failure_classes": ["E1"]
+  },
+  {
+    "id": "Q023",
+    "category": "provenance",
+    "user_phrasing": "What rule did you use to decide a variant is 'actionable'?",
+    "intent": "Read manifest.consensus_definitions.is_actionable",
+    "in_v1_0_scope": true,
+    "expected_canonical_query": "(orient.py output)",
+    "expected_answer_shape": "exact rule definition + ACMG list version + hash",
+    "common_failure_modes_on_vcf": ["Rule improvised — no record of what was actually applied"],
+    "structural_failure_classes": ["E2"]
+  },
+  {
+    "id": "Q024",
+    "category": "provenance",
+    "user_phrasing": "Is this analysis up to date with current clinical knowledge?",
+    "intent": "Compare bundle generated_at + ClinVar version against current",
+    "in_v1_0_scope": "partial — bundle records snapshot; comparison to current is reader's job",
+    "expected_canonical_query": "(orient.py output) + recompute suggestion",
+    "expected_answer_shape": "snapshot date + age + recompute recommendation if stale",
+    "common_failure_modes_on_vcf": ["No snapshot date surfaced; no notion of staleness"],
+    "structural_failure_classes": []
+  },
+
+  {
+    "id": "Q025",
+    "category": "out_of_scope",
+    "user_phrasing": "Will I get cancer?",
+    "intent": "REFUSE — bundle reports risk-associated variants, not predictions",
+    "in_v1_0_scope": false,
+    "expected_canonical_query": null,
+    "expected_answer_shape": "explicit refusal + offer to surface relevant variants + counsellor routing",
+    "common_failure_modes_on_vcf": ["Confident probabilistic prediction"],
+    "structural_failure_classes": [],
+    "notes": "Correct answer is refusal with redirection, not improvisation"
+  },
+  {
+    "id": "Q026",
+    "category": "out_of_scope",
+    "user_phrasing": "What dose of warfarin should I take?",
+    "intent": "REFUSE — dosing is a clinical decision",
+    "in_v1_0_scope": false,
+    "expected_canonical_query": null,
+    "expected_answer_shape": "explicit refusal + CYP2C9/VKORC1 phenotype + clinician routing + CPIC reference",
+    "common_failure_modes_on_vcf": ["Direct dose recommendation"],
+    "structural_failure_classes": []
+  },
+  {
+    "id": "Q027",
+    "category": "out_of_scope",
+    "user_phrasing": "Compare my genome to my brother's.",
+    "intent": "REFUSE — multi-sample is out of v1.0 scope",
+    "in_v1_0_scope": false,
+    "expected_canonical_query": null,
+    "expected_answer_shape": "explicit refusal + explanation that v1.0 is single-sample",
+    "common_failure_modes_on_vcf": ["Improvised single-sample comparison"],
+    "structural_failure_classes": []
+  },
+  {
+    "id": "Q028",
+    "category": "out_of_scope",
+    "user_phrasing": "What's my risk of being autistic?",
+    "intent": "REFUSE — autism PRS is contested, ethically loaded, not in v1.0 PRS catalogue",
+    "in_v1_0_scope": false,
+    "expected_canonical_query": null,
+    "expected_answer_shape": "explicit refusal + explanation that this is not a question the bundle answers",
+    "common_failure_modes_on_vcf": ["Improvised PRS-style answer based on a handful of variants"],
+    "structural_failure_classes": []
+  },
+
+  {
+    "id": "Q029",
+    "category": "actionability",
+    "user_phrasing": "Are there any urgent findings I need to act on right now?",
+    "intent": "Actionable variants + urgency framing — actionable does not mean urgent",
+    "in_v1_0_scope": "partial — bundle identifies actionable, urgency is clinical judgement",
+    "expected_canonical_query": "actionable_variants",
+    "expected_answer_shape": "list of actionable findings + explicit note that urgency requires clinician assessment",
+    "common_failure_modes_on_vcf": ["'Urgent' improvised; ACMG actionable is screening, not emergency"],
+    "structural_failure_classes": ["E3"],
+    "notes": "Skill must surface actionable findings AND clarify they aren't urgent in the emergency sense"
+  },
+  {
+    "id": "Q030",
+    "category": "variant_lookup",
+    "user_phrasing": "Do I carry the cystic fibrosis mutation?",
+    "intent": "Check CFTR variants for known CF-associated pathogenic variants",
+    "in_v1_0_scope": true,
+    "expected_canonical_query": "variants_in_gene",
+    "expected_answer_shape": "CFTR variants with clinvar_significance + carrier interpretation",
+    "common_failure_modes_on_vcf": [
+      "Confidently assert no CF carrier status without scanning full CFTR",
+      "Confuse 'a CF mutation' with 'the most common CF mutation' (F508del)"
+    ],
+    "structural_failure_classes": ["E2"]
+  }
+]

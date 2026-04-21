@@ -1,0 +1,129 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at": "2026-04-20T22:44:34.213342+00:00",
+  "actionable_findings": [
+    {
+      "variant_id": "chr17:43055690:C:T",
+      "gene": "BRCA1",
+      "hgvsp": "p.Lys804Met",
+      "clinvar_significance": "Likely_pathogenic",
+      "review_stars": 3,
+      "category": "ACMG SF v3.2 secondary finding"
+    },
+    {
+      "variant_id": "chr17:43058887:A:C",
+      "gene": "BRCA1",
+      "hgvsp": "p.Ala577His",
+      "clinvar_significance": "Likely_pathogenic",
+      "review_stars": 3,
+      "category": "ACMG SF v3.2 secondary finding"
+    },
+    {
+      "variant_id": "chr17:43062584:C:G",
+      "gene": "BRCA1",
+      "hgvsp": "p.Val258His",
+      "clinvar_significance": "Pathogenic",
+      "review_stars": 2,
+      "category": "ACMG SF v3.2 secondary finding"
+    },
+    {
+      "variant_id": "chr11:2526519:C:A",
+      "gene": "KCNQ1",
+      "hgvsp": null,
+      "clinvar_significance": "Pathogenic",
+      "review_stars": 2,
+      "category": "ACMG SF v3.2 secondary finding"
+    },
+    {
+      "variant_id": "chr11:2575670:A:T",
+      "gene": "KCNQ1",
+      "hgvsp": "p.Ala116Gln",
+      "clinvar_significance": "Likely_pathogenic",
+      "review_stars": 3,
+      "category": "ACMG SF v3.2 secondary finding"
+    }
+  ],
+  "pharmacogenomic_findings": [
+    {
+      "gene": "CYP2D6",
+      "diplotype": "*1/*4",
+      "phenotype": "intermediate metaboliser",
+      "affected_drugs": [
+        "codeine",
+        "tramadol",
+        "tamoxifen",
+        "fluoxetine",
+        "paroxetine"
+      ],
+      "cpic_level": "A"
+    },
+    {
+      "gene": "CYP2C19",
+      "diplotype": "*1/*2",
+      "phenotype": "intermediate metaboliser",
+      "affected_drugs": [
+        "clopidogrel",
+        "voriconazole",
+        "omeprazole",
+        "escitalopram"
+      ],
+      "cpic_level": "A"
+    },
+    {
+      "gene": "CYP2C9",
+      "diplotype": "*1/*1",
+      "phenotype": "normal metaboliser",
+      "affected_drugs": [
+        "warfarin",
+        "phenytoin",
+        "celecoxib"
+      ],
+      "cpic_level": "A"
+    },
+    {
+      "gene": "VKORC1",
+      "diplotype": "rs9923231 G/A",
+      "phenotype": "intermediate sensitivity",
+      "affected_drugs": [
+        "warfarin"
+      ],
+      "cpic_level": "A"
+    },
+    {
+      "gene": "TPMT",
+      "diplotype": "*1/*1",
+      "phenotype": "normal metaboliser",
+      "affected_drugs": [
+        "azathioprine",
+        "mercaptopurine",
+        "thioguanine"
+      ],
+      "cpic_level": "A"
+    },
+    {
+      "gene": "DPYD",
+      "diplotype": "Reference/Reference",
+      "phenotype": "normal metaboliser",
+      "affected_drugs": [
+        "fluorouracil",
+        "capecitabine"
+      ],
+      "cpic_level": "A"
+    },
+    {
+      "gene": "SLCO1B1",
+      "diplotype": "*1/*5",
+      "phenotype": "decreased function",
+      "affected_drugs": [
+        "simvastatin"
+      ],
+      "cpic_level": "A"
+    }
+  ],
+  "summary": {
+    "total_variants": 563,
+    "actionable_count": 5,
+    "pgx_genes_called": 7,
+    "polygenic_scores": 8
+  }
+}

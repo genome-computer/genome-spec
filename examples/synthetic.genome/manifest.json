@@ -1,0 +1,110 @@
+{
+  "schema_version": "1.0.0",
+  "pipeline_version": "synthetic-bundle-generator-1.0.0",
+  "genome_build": "GRCh38",
+  "generated_at": "2026-04-20T22:44:34.213851+00:00",
+  "annotation_sources": {
+    "vep": "111",
+    "clinvar": "2026-04",
+    "gnomad": "4.1",
+    "cadd": "1.7",
+    "revel": "1.3",
+    "alphamissense": "1.0",
+    "spliceai": "1.3",
+    "acmg_sf_list": "v3.2",
+    "cpic_guidelines": "2026-03"
+  },
+  "consensus_definitions": {
+    "is_rare": {
+      "rule": "gnomad_af_popmax < 0.01; null AF treated as rare",
+      "threshold": 0.01,
+      "population": "gnomad_af_popmax",
+      "null_treatment": "rare"
+    },
+    "is_actionable": {
+      "rule": "gene \u2208 ACMG SF v3.2 AND clinvar_significance \u2208 {Pathogenic, Likely_pathogenic} AND clinvar_review_stars >= 2",
+      "gene_list": "ACMG_SF_v3.2_subset",
+      "gene_list_sha256": "38b447c1247329196d5a9f85fbba44c7beff3d6491a097d7d8ecc1fd8ab6349e",
+      "significance_set": [
+        "Pathogenic",
+        "Likely_pathogenic"
+      ],
+      "min_review_stars": 2
+    },
+    "consensus_damaging": {
+      "rule": "\u22652 of REVEL/AlphaMissense/CADD exceed thresholds, missense only",
+      "applies_to": [
+        "missense_variant"
+      ],
+      "tools": [
+        {
+          "name": "REVEL",
+          "field": "predictions.revel",
+          "threshold": 0.75
+        },
+        {
+          "name": "AlphaMissense",
+          "field": "predictions.alphamissense",
+          "threshold": 0.564
+        },
+        {
+          "name": "CADD",
+          "field": "predictions.cadd_phred",
+          "threshold": 20.0
+        }
+      ],
+      "aggregation": "at_least_n",
+      "n": 2
+    },
+    "clinical_grade": {
+      "rule": "true iff backed by ACMG SF, CPIC, or ClinVar at >=2 review stars",
+      "qualifying_sources": [
+        {
+          "source": "ACMG_SF_v3.2",
+          "minimum_evidence": "gene_membership"
+        },
+        {
+          "source": "CPIC",
+          "minimum_evidence": "level_A_or_B"
+        },
+        {
+          "source": "ClinVar",
+          "minimum_evidence": "review_stars>=2"
+        }
+      ]
+    }
+  },
+  "normalization": "bcftools norm -f GRCh38.fa --atomize",
+  "files": {
+    "findings.json": {
+      "sha256": "94ff6ad84b6f447e2fb2993d6d426e65888bc39942b6775c70ad290f3dc822db",
+      "rows": null,
+      "bytes": 3038
+    },
+    "gene_index.parquet": {
+      "sha256": "de0223cdcbe792a3e4bd1a87b227361b0e00c9bdb9ba676bb1936bb0acd30e8e",
+      "rows": 23,
+      "bytes": 2928
+    },
+    "pharmacogenomics.parquet": {
+      "sha256": "5820c98120e9e24b081cc64b27f9420214c21b02420b5ec89c18805af9d69f77",
+      "rows": 7,
+      "bytes": 3826
+    },
+    "prs.parquet": {
+      "sha256": "0e970864e0414f31a393b15ac327cd97fcfb3aefe889ae1e81bb3c2415246035",
+      "rows": 8,
+      "bytes": 5593
+    },
+    "schema.json": {
+      "sha256": "1ba3b1fdd51b912f12bd46ca24c0b3524a8e899159c081f8154d9a9324183be9",
+      "rows": null,
+      "bytes": 9529
+    },
+    "variants.parquet": {
+      "sha256": "6f6029c1821954233787c59428d3a5f403c66b4e6ce59252638b3016d7774b92",
+      "rows": 563,
+      "bytes": 344927
+    }
+  }
+}

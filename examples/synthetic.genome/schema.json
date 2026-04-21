@@ -1,0 +1,239 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://genome.computer/spec/genome/1.0.0/schema.json",
+  "title": ".genome bundle schema",
+  "version": "1.0.0",
+  "description": "Binding schema for a .genome/1.0 bundle. This file is shipped inside the bundle as schema.json and should be treated as the contract for any reader.",
+
+  "$defs": {
+    "QualityStruct": {
+      "type": "object",
+      "required": ["call_confidence", "origin"],
+      "properties": {
+        "call_confidence": {"enum": ["high", "medium", "low"]},
+        "origin": {"enum": ["observed", "imputed"]},
+        "imputation_r2": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+        "imputation_panel": {"type": ["string", "null"]},
+        "dp": {"type": ["integer", "null"]},
+        "gq": {"type": ["integer", "null"]}
+      }
+    },
+    "GenotypeStruct": {
+      "type": "object",
+      "required": ["gt", "phased", "zygosity"],
+      "properties": {
+        "gt": {"type": "array", "items": {"type": "integer"}, "minItems": 1, "maxItems": 2},
+        "phased": {"type": "boolean"},
+        "zygosity": {"enum": ["hom_ref", "het", "hom_alt"]},
+        "allele_balance": {"type": ["number", "null"]}
+      }
+    },
+    "GeneStruct": {
+      "type": "object",
+      "properties": {
+        "symbol": {"type": ["string", "null"]},
+        "ensembl_id": {"type": ["string", "null"]},
+        "hgnc_id": {"type": ["string", "null"]},
+        "biotype": {"type": ["string", "null"]},
+        "is_canonical": {"type": ["boolean", "null"]}
+      }
+    },
+    "ConsequenceStruct": {
+      "type": "object",
+      "properties": {
+        "most_severe": {"type": ["string", "null"]},
+        "impact": {"enum": ["HIGH", "MODERATE", "LOW", "MODIFIER", null]},
+        "hgvsc": {"type": ["string", "null"]},
+        "hgvsp": {"type": ["string", "null"]},
+        "all_annotations": {"type": ["array", "null"]}
+      }
+    },
+    "PopulationFrequencyStruct": {
+      "type": "object",
+      "required": ["is_rare"],
+      "properties": {
+        "gnomad_af": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+        "gnomad_af_popmax": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+        "gnomad_af_nfe": {"type": ["number", "null"]},
+        "gnomad_af_eas": {"type": ["number", "null"]},
+        "gnomad_af_afr": {"type": ["number", "null"]},
+        "gnomad_af_sas": {"type": ["number", "null"]},
+        "gnomad_af_amr": {"type": ["number", "null"]},
+        "is_rare": {"type": "boolean"}
+      }
+    },
+    "PathogenicityStruct": {
+      "type": "object",
+      "required": ["is_actionable", "clinvar_has_conflicts"],
+      "properties": {
+        "clinvar_significance": {
+          "enum": [
+            "Pathogenic", "Likely_pathogenic", "Uncertain_significance",
+            "Likely_benign", "Benign", "Conflicting_interpretations", null
+          ]
+        },
+        "clinvar_has_conflicts": {"type": "boolean"},
+        "clinvar_conflict_summary": {"type": ["string", "null"]},
+        "clinvar_review_stars": {"type": ["integer", "null"], "minimum": 0, "maximum": 4},
+        "clinvar_submitters_count": {"type": ["integer", "null"]},
+        "clinvar_id": {"type": ["string", "null"]},
+        "is_actionable": {"type": "boolean"}
+      }
+    },
+    "PredictionsStruct": {
+      "type": "object",
+      "required": ["consensus_damaging"],
+      "properties": {
+        "cadd_phred": {"type": ["number", "null"]},
+        "revel": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+        "alphamissense": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+        "spliceai_max": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+        "polyphen": {"type": ["number", "null"]},
+        "sift": {"type": ["number", "null"]},
+        "consensus_damaging": {"type": "boolean"}
+      }
+    },
+    "PharmacogenomicsVariantStruct": {
+      "type": "object",
+      "required": ["is_pgx"],
+      "properties": {
+        "is_pgx": {"type": "boolean"},
+        "contributes_to_gene": {"type": ["string", "null"]}
+      }
+    },
+    "TraitAssociationsStruct": {
+      "type": "object",
+      "required": ["is_gwas_hit"],
+      "properties": {
+        "is_gwas_hit": {"type": "boolean"},
+        "traits": {"type": ["array", "null"], "items": {"type": "string"}},
+        "effect_size": {"type": ["number", "null"]},
+        "effect_type": {"enum": ["beta", "odds_ratio", "hazard_ratio", null]},
+        "effect_allele": {"type": ["string", "null"]},
+        "ci_lower": {"type": ["number", "null"]},
+        "ci_upper": {"type": ["number", "null"]},
+        "p_value": {"type": ["number", "null"]},
+        "sample_size": {"type": ["integer", "null"]},
+        "study_pmids": {"type": ["array", "null"], "items": {"type": "string"}}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"effect_size": {"type": "number"}}, "required": ["effect_size"]},
+          "then": {"required": ["effect_size", "effect_type", "effect_allele"]}
+        }
+      ]
+    },
+
+    "VariantRow": {
+      "type": "object",
+      "required": [
+        "variant_id", "chrom", "pos", "ref", "alt", "variant_type",
+        "quality", "genotype", "gene", "consequence", "population_frequency",
+        "pathogenicity", "predictions", "pharmacogenomics", "trait_associations",
+        "clinical_grade"
+      ],
+      "properties": {
+        "variant_id": {"type": "string", "pattern": "^chr[\\dXYM]+:\\d+:[ACGT]+:[ACGT]+$"},
+        "chrom": {"type": "string"},
+        "pos": {"type": "integer", "minimum": 1},
+        "ref": {"type": "string", "pattern": "^[ACGT]+$"},
+        "alt": {"type": "string", "pattern": "^[ACGT]+$"},
+        "variant_type": {"enum": ["SNV", "INS", "DEL", "MNV", "SV"]},
+        "rsid": {"type": ["string", "null"]},
+        "quality": {"$ref": "#/$defs/QualityStruct"},
+        "genotype": {"$ref": "#/$defs/GenotypeStruct"},
+        "gene": {"$ref": "#/$defs/GeneStruct"},
+        "consequence": {"$ref": "#/$defs/ConsequenceStruct"},
+        "population_frequency": {"$ref": "#/$defs/PopulationFrequencyStruct"},
+        "pathogenicity": {"$ref": "#/$defs/PathogenicityStruct"},
+        "predictions": {"$ref": "#/$defs/PredictionsStruct"},
+        "pharmacogenomics": {"$ref": "#/$defs/PharmacogenomicsVariantStruct"},
+        "trait_associations": {"$ref": "#/$defs/TraitAssociationsStruct"},
+        "clinical_grade": {"type": "boolean"}
+      }
+    },
+
+    "PharmacogenomicsRow": {
+      "type": "object",
+      "required": ["gene_symbol", "diplotype", "phenotype", "cpic_level", "affected_drugs"],
+      "properties": {
+        "gene_symbol": {"type": "string"},
+        "diplotype": {"type": "string"},
+        "phenotype": {"type": "string"},
+        "activity_score": {"type": ["number", "null"]},
+        "copy_number": {"type": ["integer", "null"]},
+        "cpic_level": {"enum": ["A", "B", "C", "D"]},
+        "affected_drugs": {"type": "array", "items": {"type": "string"}},
+        "guideline_url": {"type": ["string", "null"]}
+      }
+    },
+
+    "GeneIndexRow": {
+      "type": "object",
+      "required": ["gene_symbol", "chrom", "start_pos", "end_pos", "variant_count", "actionable_count"],
+      "properties": {
+        "gene_symbol": {"type": "string"},
+        "chrom": {"type": "string"},
+        "start_pos": {"type": "integer"},
+        "end_pos": {"type": "integer"},
+        "variant_count": {"type": "integer", "minimum": 0},
+        "actionable_count": {"type": "integer", "minimum": 0}
+      }
+    },
+
+    "PrsRow": {
+      "type": "object",
+      "required": ["trait", "score_value", "percentile", "training_source", "training_date"],
+      "properties": {
+        "trait": {"type": "string"},
+        "score_value": {"type": "number"},
+        "percentile": {"type": "number", "minimum": 0, "maximum": 100},
+        "reference_population": {"type": ["string", "null"]},
+        "training_source": {"type": "string"},
+        "training_date": {"type": "string", "format": "date"},
+        "contributing_variants": {"type": ["array", "null"], "items": {"type": "string"}}
+      }
+    },
+
+    "Manifest": {
+      "type": "object",
+      "required": [
+        "schema_version", "pipeline_version", "genome_build", "generated_at",
+        "annotation_sources", "consensus_definitions", "normalization", "files"
+      ],
+      "properties": {
+        "schema_version": {"const": "1.0.0"},
+        "pipeline_version": {"type": "string"},
+        "genome_build": {"const": "GRCh38"},
+        "generated_at": {"type": "string", "format": "date-time"},
+        "annotation_sources": {
+          "type": "object",
+          "additionalProperties": {"type": "string"}
+        },
+        "consensus_definitions": {
+          "type": "object",
+          "required": ["is_rare", "is_actionable", "consensus_damaging", "clinical_grade"],
+          "properties": {
+            "is_rare": {"type": "object"},
+            "is_actionable": {"type": "object"},
+            "consensus_damaging": {"type": "object"},
+            "clinical_grade": {"type": "object"}
+          }
+        },
+        "normalization": {"type": "string"},
+        "files": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "required": ["sha256"],
+            "properties": {
+              "sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+              "rows": {"type": ["integer", "null"]},
+              "bytes": {"type": ["integer", "null"]}
+            }
+          }
+        }
+      }
+    }
+  }
+}

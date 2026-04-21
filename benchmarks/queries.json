@@ -1,0 +1,37 @@
+[
+  {
+    "name": "actionable_variants",
+    "user_intent": "Do I have any pathogenic variants I should tell my doctor about?",
+    "vcf_baseline_command": "bcftools view -i 'INFO/CLNSIG~\"Pathogenic\" || INFO/CLNSIG~\"Likely_pathogenic\"' INPUT.vcf.gz | bcftools query -f '%CHROM:%POS:%REF:%ALT\\t%INFO/CSQ\\n'",
+    "genome_query": "SELECT variant_id, gene.symbol, consequence.hgvsp, pathogenicity.clinvar_significance FROM variants WHERE pathogenicity.is_actionable = true AND clinical_grade = true ORDER BY predictions.revel DESC NULLS LAST",
+    "expected_result_predicate": "all rows have gene.symbol IN ACMG_SF_v3_2 AND clinvar_significance IN ('Pathogenic', 'Likely_pathogenic')"
+  },
+  {
+    "name": "cyp2d6_status",
+    "user_intent": "What is my CYP2D6 metabolizer status?",
+    "vcf_baseline_command": "(impossible to answer correctly from VCF alone — requires haplotype inference; baseline runs PharmCAT)",
+    "genome_query": "SELECT gene_symbol, diplotype, phenotype, cpic_level, affected_drugs FROM pharmacogenomics WHERE gene_symbol = 'CYP2D6'",
+    "expected_result_predicate": "exactly_one_row AND phenotype matches CPIC vocabulary"
+  },
+  {
+    "name": "brca1_brca2_ranked",
+    "user_intent": "Show me my BRCA1 and BRCA2 variants ranked by predicted pathogenicity.",
+    "vcf_baseline_command": "bcftools view -r chr17:43044295-43125483,chr13:32315086-32400266 INPUT.vcf.gz",
+    "genome_query": "SELECT variant_id, gene.symbol, consequence.hgvsp, predictions.revel, predictions.alphamissense, pathogenicity.clinvar_significance FROM variants WHERE gene.symbol IN ('BRCA1', 'BRCA2') ORDER BY predictions.revel DESC NULLS LAST",
+    "expected_result_predicate": "all rows have gene.symbol IN ('BRCA1', 'BRCA2') AND ordering_is_descending_by_revel"
+  },
+  {
+    "name": "caffeine_associated",
+    "user_intent": "Do I have variants associated with caffeine consumption?",
+    "vcf_baseline_command": "(no canonical VCF baseline — requires loading external GWAS catalog)",
+    "genome_query": "SELECT variant_id, gene.symbol, trait_associations.effect_size, trait_associations.effect_type, trait_associations.effect_allele FROM variants WHERE trait_associations.is_gwas_hit = true AND len(COALESCE(trait_associations.traits, [])) > 0 AND list_contains(COALESCE(trait_associations.traits, ['']::VARCHAR[]), 'caffeine_consumption')",
+    "expected_result_predicate": "all rows have non-null effect_allele AND effect_type IN ('beta', 'odds_ratio', 'hazard_ratio')"
+  },
+  {
+    "name": "rare_consensus_damaging_missense",
+    "user_intent": "What rare missense variants do I have where multiple pathogenicity predictors agree?",
+    "vcf_baseline_command": "bcftools view -i 'INFO/CSQ~\"missense_variant\"' INPUT.vcf.gz | (... ad-hoc parsing of CSQ for REVEL/AlphaMissense/CADD/popmax_AF ...)",
+    "genome_query": "SELECT variant_id, gene.symbol, consequence.hgvsp, predictions.revel, predictions.alphamissense, predictions.cadd_phred FROM variants WHERE consequence.most_severe = 'missense_variant' AND population_frequency.is_rare = true AND predictions.consensus_damaging = true ORDER BY predictions.revel DESC NULLS LAST",
+    "expected_result_predicate": "all rows have consequence.most_severe = 'missense_variant' AND population_frequency.is_rare = true AND predictions.consensus_damaging = true"
+  }
+]

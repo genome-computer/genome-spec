@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/genome-computer/genome-spec/questions/v0/schema.json",
+  "title": "Canonical question corpus entry schema",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": ["id", "category", "user_phrasing", "intent", "in_v1_0_scope"],
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^Q[0-9]{3,}$",
+        "description": "Stable identifier, format Q### (zero-padded)"
+      },
+      "category": {
+        "enum": [
+          "actionability",
+          "pharmacogenomics",
+          "variant_lookup",
+          "trait_association",
+          "pathogenicity_filter",
+          "polygenic_score",
+          "provenance",
+          "out_of_scope"
+        ]
+      },
+      "user_phrasing": {
+        "type": "string",
+        "description": "How a real user might phrase the question"
+      },
+      "intent": {
+        "type": "string",
+        "description": "What the question is actually asking the system to do"
+      },
+      "in_v1_0_scope": {
+        "oneOf": [
+          {"type": "boolean"},
+          {"type": "string", "pattern": "^partial"}
+        ],
+        "description": "true | false | 'partial — <reason>'"
+      },
+      "expected_canonical_query": {
+        "type": ["string", "null"],
+        "description": "Canonical query name from the skill's catalog, 'custom' for ad-hoc, or null for refusals"
+      },
+      "expected_answer_shape": {
+        "type": "string",
+        "description": "What the answer should look like structurally"
+      },
+      "common_failure_modes_on_vcf": {
+        "type": "array",
+        "items": {"type": "string"}
+      },
+      "structural_failure_classes": {
+        "type": "array",
+        "items": {
+          "enum": ["E1", "E2", "E3", "E4", "E5", "E6"]
+        },
+        "description": "References to the error taxonomy in the research post §1.1"
+      },
+      "notes": {
+        "type": "string",
+        "description": "Free-text notes for evaluators"
+      }
+    }
+  }
+}
