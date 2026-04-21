@@ -5,7 +5,7 @@
 
 `.genome` is an open specification for a consumer genome file structured to be read correctly by general-purpose software agents — including large language models — without external knowledge or specialised tooling.
 
-It is the file format described in the research post [*Agent-native genomics*](https://genome.computer/research/agent-native-genomics) and the short post [*A genome file, designed for AI*](https://genome.computer/blog/genome-designed-for-ai). This repository contains the binding specification, the reference implementation, a synthetic example bundle, and a benchmark suite.
+It is the file format described in the research post [*Introducing .genome, the genome file designed for AI*](https://genome.computer/research/introducing-dot-genome). This repository contains the binding specification, the reference implementation, a synthetic example bundle, and a benchmark suite.
 
 ## What's here
 

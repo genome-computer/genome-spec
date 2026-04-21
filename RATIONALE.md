@@ -105,7 +105,7 @@ Putting `clinical_grade` at the row level forces the distinction to be made at p
 - Leave interpretation to consumers
 - Provide a "computed view" generation tool that runs at read time
 
-**Reasoning:** This is the central design decision of the spec. The full argument is in the [research post](https://genome.computer/research/agent-native-genomics) and in `SPEC.md` §3.
+**Reasoning:** This is the central design decision of the spec. The full argument is in the [research post](https://genome.computer/research/introducing-dot-genome) and in `SPEC.md` §3.
 
 Short version: when interpretation lives at inference time, every consumer makes the same decision (often inconsistently) using whatever knowledge happens to be in their context. When interpretation lives at pipeline time, the decision is made once, deterministically, against a rule anyone can audit. This trades flexibility for determinism — the cost is that disagreements move from runtime to schema design, which is exactly where you want them.
 

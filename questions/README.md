@@ -45,7 +45,7 @@ Each entry has the shape:
 }
 ```
 
-The `structural_failure_classes` field references the error taxonomy in the [research post](https://genome.computer/research/agent-native-genomics) §1.1.
+The `structural_failure_classes` field references the error taxonomy in the [research post](https://genome.computer/research/introducing-dot-genome) §1.1.
 
 ## Categories
 
