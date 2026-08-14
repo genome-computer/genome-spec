@@ -1,7 +1,7 @@
 # `.genome/1.1` — Bundle specification
 
 **Version:** 1.1.0
-**Status:** Draft for public review
+**Status:** Public release
 **Date:** August 2026
 **Editor:** David Ball, genome.computer
 **License:** Apache 2.0
