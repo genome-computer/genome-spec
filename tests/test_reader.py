@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-test_reader.py — End-to-end test of the .genome/1.0 reference reader against
+test_reader.py — End-to-end test of the .genome/1.1 reference reader against
 the synthetic example bundle.
 
 What this verifies:
@@ -36,7 +36,7 @@ def _check(name, predicate, detail=""):
 
 
 def main():
-    print("Running .genome/1.0 reference reader tests")
+    print("Running .genome/1.1 reference reader tests")
     print(f"  bundle: {BUNDLE}")
     print()
 
@@ -46,7 +46,8 @@ def main():
     bundle = GenomeBundle(BUNDLE)
     report = bundle.validate()
     _check("bundle validates", report["valid"])
-    _check("schema_version is 1.0.0", bundle.manifest["schema_version"] == "1.0.0")
+    _check("schema_version is 1.1.0", bundle.manifest["schema_version"] == "1.1.0")
+    _check("schema version matches manifest", bundle.schema["version"] == bundle.manifest["schema_version"])
     print()
 
     # 3. Actionable query
@@ -103,6 +104,26 @@ def main():
     _check("consensus_damaging rule declared", rule is not None and "rule" in rule)
     _check("consensus_damaging declares tools",
            "tools" in rule and len(rule["tools"]) >= 2)
+
+    print()
+    print("Test: v1.1 evidence and agent-profile contracts are present")
+    defs = bundle.schema.get("$defs", {})
+    for definition in (
+        "ClinicalFindingRow", "ClinicalEvidenceRow", "CallabilityRow",
+        "CallableRegionRow", "InterpretationRow", "GwasAssociationRow",
+        "FieldGlossary", "Inventory", "RawArtifacts", "Transformations",
+        "Omissions", "Relationships",
+    ):
+        _check(f"schema defines {definition}", definition in defs)
+
+    profile_path = REPO_ROOT / "profiles" / "agent-exploration.json"
+    profile = json.loads(profile_path.read_text())
+    _check("profile requires at least 30 evaluations",
+           profile["minimum_evaluation_cases"] >= 30)
+    _check("profile requires callability operation",
+           "callability" in profile["required_cli_operations"])
+    _check("profile requires absence rule",
+           "check_callability_before_absence" in profile["required_operating_rules"])
 
     print()
     print("All reference reader tests passed.")

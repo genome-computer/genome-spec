@@ -4,6 +4,21 @@ All notable changes to the `.genome` specification.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] — 2026-08-14 (draft)
+
+### Added
+
+- Optional `clinical_findings.parquet`, `clinical_evidence.parquet`, `interpretations.parquet`, `gwas_associations.parquet`, `callability.parquet`, and `callable_regions.parquet` tables.
+- Evidence classes separating observed data, pipeline-derived values, external annotations, reviewed interpretations, and bundle metadata.
+- Machine-readable `field_glossary.json`, `inventory.json`, `raw_artifacts.json`, `transformations.json`, `omissions.json`, and `relationships.json` documents.
+- Explicit callability and missing-row semantics: no matching annotation is not a negative genetic test.
+- Optional Agent Exploration Profile with a bundled operating guide, read-only query CLI, query catalogue, synonyms, and expected-answer evaluations.
+
+### Compatibility
+
+- All additions are optional in the core v1.1 format; existing v1.0 fields retain their meaning.
+- The Agent Exploration Profile makes the self-description and operational assets required only for bundles that declare that profile.
+
 ## [1.0.0] — 2026-04-XX
 
 First public release.

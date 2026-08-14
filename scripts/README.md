@@ -6,7 +6,7 @@ If your goal is to **read** a `.genome` bundle, you don't need anything in this 
 
 ## `genome-convert`
 
-A reference VCF → `.genome/1.0` converter. It demonstrates the conversion pattern described in [`SPEC.md`](../SPEC.md) §6–§9 with the default consensus rules from [`RATIONALE.md`](../RATIONALE.md): bcftools normalisation, VEP CSQ parsing, pre-computed `is_rare` / `is_actionable` / `consensus_damaging` / `clinical_grade` booleans against a manifest-declared rule, hive-partitioned Parquet output, gene-level PGx via PharmCAT.
+A reference VCF → `.genome/1.1` converter. It demonstrates the conversion pattern described in [`SPEC.md`](../SPEC.md) §6–§9 with the default consensus rules from [`RATIONALE.md`](../RATIONALE.md): bcftools normalisation, VEP CSQ parsing, pre-computed `is_rare` / `is_actionable` / `consensus_damaging` / `clinical_grade` booleans against a manifest-declared rule, hive-partitioned Parquet output, and gene-level PGx via PharmCAT. The v1.1 evidence, callability, interpretation, and Agent Exploration Profile files are optional extensions and are not emitted by this minimal converter.
 
 It runs on Python 3.12 with `cyvcf2`, `bcftools` ≥1.19, `pyarrow` ≥15, `jsonschema`, `click`, and (for PGx) the PharmCAT CLI vendored alongside.
 

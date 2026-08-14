@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-genome-convert — Convert an annotated VCF to a .genome/1.0 bundle.
+genome-convert — Convert an annotated VCF to a .genome/1.1 bundle.
 
 Usage:
   genome-convert input.vcf.gz \\
@@ -27,7 +27,7 @@ Outputs:
     findings.json
     conversion.log
 
-This is a reference implementation. It demonstrates the .genome/1.0 conversion
+This is a reference implementation. It demonstrates the .genome/1.1 conversion
 pattern with sensible defaults; production deployments will customise the
 consensus rules, gene lists, and PGx caller per their own pipeline.
 
@@ -514,8 +514,8 @@ def write_manifest(out_dir: Path, rules: dict, sources: dict, acmg_genes: set):
     rules_with_hash["is_actionable"]["gene_list_sha256"] = acmg_hash
 
     manifest = {
-        "schema_version": "1.0.0",
-        "pipeline_version": "genome-convert-1.0.0",
+        "schema_version": "1.1.0",
+        "pipeline_version": "genome-convert-1.1.0",
         "genome_build": "GRCh38",
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "annotation_sources": sources,
@@ -575,7 +575,7 @@ def copy_schema(out_dir: Path, schema_path: Optional[Path]):
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Convert an annotated VCF to a .genome/1.0 bundle.",
+        description="Convert an annotated VCF to a .genome/1.1 bundle.",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog=__doc__,
     )

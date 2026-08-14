@@ -1,11 +1,17 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://genome.computer/spec/genome/1.0.0/schema.json",
+  "$id": "https://genome.computer/spec/genome/1.1.0/schema.json",
   "title": ".genome bundle schema",
-  "version": "1.0.0",
-  "description": "Binding schema for a .genome/1.0 bundle. This file is shipped inside the bundle as schema.json and should be treated as the contract for any reader.",
+  "version": "1.1.0",
+  "description": "Binding schema for a .genome/1.1 bundle. This file is shipped inside the bundle as schema.json and should be treated as the contract for any reader.",
 
   "$defs": {
+    "EvidenceClass": {
+      "enum": [
+        "observed", "pipeline_derived", "external_annotation",
+        "reviewed_interpretation", "bundle_metadata"
+      ]
+    },
     "QualityStruct": {
       "type": "object",
       "required": ["call_confidence", "origin"],
@@ -195,6 +201,297 @@
       }
     },
 
+    "ClinicalFindingRow": {
+      "type": "object",
+      "required": ["finding_id", "condition", "claim_type", "clinical_grade", "evidence_ids"],
+      "properties": {
+        "finding_id": {"type": "string"},
+        "variant_id": {"type": ["string", "null"]},
+        "gene_symbol": {"type": ["string", "null"]},
+        "condition": {"type": "string"},
+        "claim_type": {"$ref": "#/$defs/ClaimType"},
+        "classification": {"type": ["string", "null"]},
+        "clinical_grade": {"type": "boolean"},
+        "evidence_ids": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+
+    "ClinicalEvidenceRow": {
+      "type": "object",
+      "required": ["evidence_id", "source", "source_version", "assertion", "retrieved_at"],
+      "properties": {
+        "evidence_id": {"type": "string"},
+        "finding_id": {"type": ["string", "null"]},
+        "variant_id": {"type": ["string", "null"]},
+        "source": {"type": "string"},
+        "source_record_id": {"type": ["string", "null"]},
+        "source_version": {"type": "string"},
+        "assertion": {"type": "string"},
+        "review_status": {"type": ["string", "null"]},
+        "retrieved_at": {"type": "string", "format": "date-time"}
+      }
+    },
+
+    "CallabilityRow": {
+      "type": "object",
+      "required": ["callability_id", "chrom", "pos", "assay_scope", "evidence_scope"],
+      "properties": {
+        "callability_id": {"type": "string"},
+        "variant_id": {"type": ["string", "null"]},
+        "gene_symbol": {"type": ["string", "null"]},
+        "chrom": {"type": "string"},
+        "pos": {"type": "integer", "minimum": 1},
+        "reference_observed": {"type": ["boolean", "null"]},
+        "callable": {"type": ["boolean", "null"]},
+        "call_confidence": {"enum": ["high", "medium", "low", null]},
+        "depth": {"type": ["integer", "null"], "minimum": 0},
+        "genotype_quality": {"type": ["number", "null"]},
+        "assay_scope": {"type": "string"},
+        "evidence_scope": {"enum": ["site", "target_panel", "derived_interval"]}
+      }
+    },
+
+    "CallableRegionRow": {
+      "type": "object",
+      "required": ["region_id", "chrom", "start_pos", "end_pos", "callable", "assay_scope", "derivation"],
+      "properties": {
+        "region_id": {"type": "string"},
+        "chrom": {"type": "string"},
+        "start_pos": {"type": "integer", "minimum": 1},
+        "end_pos": {"type": "integer", "minimum": 1},
+        "callable": {"type": "boolean"},
+        "minimum_depth": {"type": ["integer", "null"], "minimum": 0},
+        "assay_scope": {"type": "string"},
+        "derivation": {"type": "string"}
+      }
+    },
+
+    "ClaimType": {
+      "enum": [
+        "variant_classification", "carrier_status", "disease_risk",
+        "pharmacogenomic", "trait_association", "computational_prediction"
+      ]
+    },
+
+    "InterpretationRow": {
+      "type": "object",
+      "required": [
+        "interpretation_id", "interpretation_status", "claim_type",
+        "confirmation_required", "evidence_snapshot", "evidence_ids"
+      ],
+      "properties": {
+        "interpretation_id": {"type": "string"},
+        "finding_id": {"type": ["string", "null"]},
+        "variant_id": {"type": ["string", "null"]},
+        "gene_symbol": {"type": ["string", "null"]},
+        "interpretation_status": {"enum": ["algorithmic", "draft", "expert_reviewed", "guideline_based"]},
+        "claim_type": {"$ref": "#/$defs/ClaimType"},
+        "condition": {"type": ["string", "null"]},
+        "inheritance_model": {"type": ["string", "null"]},
+        "required_genotype": {"type": ["string", "null"]},
+        "observed_genotype": {"type": ["string", "null"]},
+        "genotype_matches_model": {"type": ["boolean", "null"]},
+        "penetrance": {"type": ["string", "null"]},
+        "effect_size": {"type": ["number", "null"]},
+        "analytical_confidence": {"enum": ["high", "medium", "low", null]},
+        "classification_review_status": {"type": ["string", "null"]},
+        "gene_disease_validity": {"type": ["string", "null"]},
+        "actionability_basis": {"type": ["string", "null"]},
+        "confirmation_required": {"type": "boolean"},
+        "reviewed_by": {"type": ["string", "null"]},
+        "reviewed_at": {"type": ["string", "null"], "format": "date-time"},
+        "evidence_snapshot": {"type": "string"},
+        "evidence_ids": {"type": "array", "items": {"type": "string"}}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"interpretation_status": {"const": "expert_reviewed"}}, "required": ["interpretation_status"]},
+          "then": {
+            "required": ["reviewed_by", "reviewed_at"],
+            "properties": {
+              "reviewed_by": {"type": "string", "minLength": 1},
+              "reviewed_at": {"type": "string", "format": "date-time"}
+            }
+          }
+        }
+      ]
+    },
+
+    "GwasAssociationRow": {
+      "type": "object",
+      "required": [
+        "association_id", "variant_id", "trait", "effect_allele",
+        "effect_size", "effect_type", "study_pmids", "source_version"
+      ],
+      "properties": {
+        "association_id": {"type": "string"},
+        "variant_id": {"type": "string"},
+        "trait": {"type": "string"},
+        "effect_allele": {"type": "string"},
+        "effect_size": {"type": "number"},
+        "effect_type": {"enum": ["beta", "odds_ratio", "hazard_ratio"]},
+        "p_value": {"type": ["number", "null"]},
+        "sample_size": {"type": ["integer", "null"]},
+        "study_pmids": {"type": "array", "items": {"type": "string"}},
+        "source_version": {"type": "string"}
+      }
+    },
+
+    "FieldGlossaryEntry": {
+      "type": "object",
+      "required": [
+        "type", "nullable", "null_meaning", "source", "derivation",
+        "allowed_values", "evidence_class", "observed_or_inferred",
+        "genome_build", "version_or_snapshot", "confidence_semantics",
+        "absence_meaning", "related_evidence"
+      ],
+      "properties": {
+        "type": {"type": "string"},
+        "nullable": {"type": "boolean"},
+        "null_meaning": {"type": "string"},
+        "source": {"type": "string"},
+        "derivation": {"type": "string"},
+        "allowed_values": {"type": ["array", "null"]},
+        "evidence_class": {"$ref": "#/$defs/EvidenceClass"},
+        "observed_or_inferred": {"enum": ["observed", "inferred", "metadata"]},
+        "genome_build": {"type": ["string", "null"]},
+        "version_or_snapshot": {"type": "string"},
+        "confidence_semantics": {"type": "string"},
+        "absence_meaning": {"type": "string"},
+        "related_evidence": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+
+    "FieldGlossary": {
+      "type": "object",
+      "required": ["schema_version", "fields"],
+      "properties": {
+        "schema_version": {"const": "1.1.0"},
+        "fields": {
+          "type": "object",
+          "additionalProperties": {"$ref": "#/$defs/FieldGlossaryEntry"}
+        }
+      }
+    },
+
+    "Inventory": {
+      "type": "object",
+      "required": ["schema_version", "entries"],
+      "properties": {
+        "schema_version": {"const": "1.1.0"},
+        "entries": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["path", "media_type", "logical_role", "required", "authority"],
+            "properties": {
+              "path": {"type": "string"},
+              "media_type": {"type": "string"},
+              "logical_role": {"type": "string"},
+              "required": {"type": "boolean"},
+              "bytes": {"type": ["integer", "null"], "minimum": 0},
+              "sha256": {"type": ["string", "null"], "pattern": "^[a-f0-9]{64}$"},
+              "rows": {"type": ["integer", "null"]},
+              "authority": {"enum": ["authoritative_data", "derived_data", "metadata", "operational_guidance", "evaluation"]}
+            }
+          }
+        }
+      }
+    },
+
+    "RawArtifacts": {
+      "type": "object",
+      "required": ["schema_version", "artifacts"],
+      "properties": {
+        "schema_version": {"const": "1.1.0"},
+        "artifacts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["artifact_type", "disposition", "reason", "limitations"],
+            "properties": {
+              "artifact_type": {"type": "string"},
+              "disposition": {"enum": ["embedded", "separate", "referenced", "deleted", "never_received"]},
+              "reason": {"type": "string"},
+              "integrity_identifier": {"type": ["string", "null"]},
+              "limitations": {"type": "array", "items": {"type": "string"}}
+            }
+          }
+        }
+      }
+    },
+
+    "Transformations": {
+      "type": "object",
+      "required": ["schema_version", "stages"],
+      "properties": {
+        "schema_version": {"const": "1.1.0"},
+        "stages": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["stage_id", "software", "software_version", "configuration_digest", "inputs", "outputs", "status"],
+            "properties": {
+              "stage_id": {"type": "string"},
+              "software": {"type": "string"},
+              "software_version": {"type": "string"},
+              "configuration_digest": {"type": "string"},
+              "inputs": {"type": "array", "items": {"type": "string"}},
+              "outputs": {"type": "array", "items": {"type": "string"}},
+              "started_at": {"type": ["string", "null"], "format": "date-time"},
+              "completed_at": {"type": ["string", "null"], "format": "date-time"},
+              "status": {"enum": ["completed", "partial", "failed", "skipped"]}
+            }
+          }
+        }
+      }
+    },
+
+    "Omissions": {
+      "type": "object",
+      "required": ["schema_version", "omissions"],
+      "properties": {
+        "schema_version": {"const": "1.1.0"},
+        "omissions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["scope", "reason", "pipeline_stage", "interpretation_consequence", "recovery"],
+            "properties": {
+              "scope": {"type": "string"},
+              "reason": {"type": "string"},
+              "pipeline_stage": {"type": "string"},
+              "interpretation_consequence": {"type": "string"},
+              "recovery": {"type": "string"}
+            }
+          }
+        }
+      }
+    },
+
+    "Relationships": {
+      "type": "object",
+      "required": ["schema_version", "relationships"],
+      "properties": {
+        "schema_version": {"const": "1.1.0"},
+        "relationships": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["relationship_id", "source", "target", "cardinality", "completeness", "unmatched_meaning"],
+            "properties": {
+              "relationship_id": {"type": "string"},
+              "source": {"type": "array", "items": {"type": "string"}},
+              "target": {"type": "array", "items": {"type": "string"}},
+              "cardinality": {"enum": ["one_to_one", "one_to_many", "many_to_one", "many_to_many"]},
+              "completeness": {"enum": ["complete", "partial"]},
+              "unmatched_meaning": {"type": "string"}
+            }
+          }
+        }
+      }
+    },
+
     "Manifest": {
       "type": "object",
       "required": [
@@ -202,8 +499,9 @@
         "annotation_sources", "consensus_definitions", "normalization", "files"
       ],
       "properties": {
-        "schema_version": {"const": "1.0.0"},
+        "schema_version": {"const": "1.1.0"},
         "pipeline_version": {"type": "string"},
+        "source_bundle_sha256": {"type": ["string", "null"], "pattern": "^[a-f0-9]{64}$"},
         "genome_build": {"const": "GRCh38"},
         "generated_at": {"type": "string", "format": "date-time"},
         "annotation_sources": {
@@ -221,6 +519,12 @@
           }
         },
         "normalization": {"type": "string"},
+        "profiles": {
+          "type": "object",
+          "properties": {
+            "agent_exploration": {"type": "string", "pattern": "^1\\.\\d+\\.\\d+$"}
+          }
+        },
         "files": {
           "type": "object",
           "additionalProperties": {

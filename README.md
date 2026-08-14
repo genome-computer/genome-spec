@@ -1,7 +1,7 @@
 # `.genome` — A genome file, designed for AI
 
 [![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
-[![Spec version](https://img.shields.io/badge/spec-1.0.0-green.svg)](SPEC.md)
+[![Spec version](https://img.shields.io/badge/spec-1.1.0--draft-yellow.svg)](SPEC.md)
 
 `.genome` is an open specification for a consumer genome file structured to be read correctly by general-purpose software agents — including large language models — without external knowledge or specialised tooling.
 
@@ -12,7 +12,9 @@ It is the file format described in the research post [*Introducing .genome, the 
 | File | Purpose |
 |---|---|
 | [`SPEC.md`](SPEC.md) | The binding specification. Read this first. |
-| [`schema.json`](schema.json) | The formal JSON Schema contract for `.genome/1.0`. |
+| [`schema.json`](schema.json) | The formal JSON Schema contract for `.genome/1.1`. |
+| [`profiles/agent-exploration.json`](profiles/agent-exploration.json) | Machine-readable requirements for self-explaining bundles used directly by software agents. |
+| [`MIGRATION.md`](MIGRATION.md) | Safe v1.0 → v1.1 migration and backfill rules. |
 | [`RATIONALE.md`](RATIONALE.md) | Design decisions, tradeoffs, and review history. |
 | [`CHANGELOG.md`](CHANGELOG.md) | Versioned changes. |
 | [`reference/`](reference/) | Reference reader and validator (Python). Run this against any bundle to verify conformance. |
@@ -59,12 +61,18 @@ The full argument is in [`SPEC.md`](SPEC.md) §3 and in the research post.
 - **Not a clinical diagnostic format.** The bundle records what is in the genome and the rules used to interpret it; it makes no medical recommendations.
 - **Not a finished standard.** v1.0 is the public release of an opinionated proposal. Adoption, critique, and extension are what determine whether this becomes a standard.
 
-## Open questions in v1.0
+## What v1.1 adds
+
+The additive v1.1 draft defines structured clinical evidence and interpretations, locus and interval callability, machine-readable inventory/provenance/omission/relationship records, and explicit rules preventing missing annotations from being reported as negative genetic tests. It also defines an optional Agent Exploration Profile for bundles that ship their own bounded read-only query interface, query catalogue, synonyms, and evaluation suite.
+
+Existing v1.0 fields are unchanged. A v1.0 reader remains forward-compatible by ignoring the new optional files and tables.
+
+## Open questions
 
 See [`SPEC.md`](SPEC.md) §13 for the full list. Headline gaps:
 
-- Structural variants — deferred to v1.1
-- Multi-sample bundles — deferred to v1.1 / v1.2
+- Structural-variant representation beyond the existing discriminator
+- Multi-sample bundles — deferred to v1.2
 - Polygenic-score versioning across multiple training sources for one trait
 - Phasing serialisation
 - Primary-findings rule for rare-disease diagnostic context

@@ -14,7 +14,7 @@ In rough order of impact:
 
 4. **Improving the rule defaults.** The default rules for `is_actionable`, `consensus_damaging`, and `clinical_grade` are reasonable but contestable. Better-justified defaults are welcome.
 
-5. **Closing v1.0's open problems.** Structural variants, multi-sample bundles, PRS versioning, phasing serialisation. Any of these can be specified for v1.1 with concrete proposals.
+5. **Improving v1.1 evidence and agent interoperability.** Callability semantics, interpretation provenance, conformance fixtures, and implementations of the Agent Exploration Profile are especially valuable. Multi-sample bundles, richer structural variants, PRS versioning, and phasing serialisation remain open for later revisions.
 
 ## How to contribute
 
@@ -59,7 +59,7 @@ A change to `schema.json` is a change to the contract every consumer relies on. 
 - A `CHANGELOG.md` entry under the next version
 - A migration note if existing bundles need to be regenerated
 
-We will not accept schema changes without a versioning plan. v1.0 is frozen; minor changes go into v1.1.
+We will not accept schema changes without a versioning plan. v1.0 is frozen; the current additive draft is v1.1.
 
 ## Governance
 
