@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Reference reader for `.genome/1.0` bundles.
+Reference reader for `.genome/1.x` bundles.
 
 A deliberately minimal implementation that demonstrates the spec is
 implementable. Production readers will be more sophisticated; this one
@@ -26,15 +26,30 @@ Usage:
 import sys
 import json
 import hashlib
+import re
 from pathlib import Path
 from typing import Iterator, Optional
 
 
-SUPPORTED_SCHEMA_VERSIONS = {"1.0.0"}
+SUPPORTED_SCHEMA_MAJOR = 1
+AGENT_EXPLORATION_REQUIRED_PATHS = (
+    "field_glossary.json",
+    "inventory.json",
+    "raw_artifacts.json",
+    "transformations.json",
+    "omissions.json",
+    "relationships.json",
+    "readmygenome.md",
+    "readmygenome/SKILL.md",
+    "readmygenome/scripts/query.py",
+    "readmygenome/reference/query_catalog.md",
+    "readmygenome/reference/synonyms.json",
+    "readmygenome/evals/canonical_questions.json",
+)
 
 
 class GenomeBundle:
-    """Minimal reader for a `.genome/1.0` bundle."""
+    """Minimal reader for a `.genome/1.x` bundle."""
 
     def __init__(self, path):
         self.path = Path(path)
@@ -65,8 +80,17 @@ class GenomeBundle:
         errors, warnings = [], []
 
         sv = self.manifest.get("schema_version")
-        if sv not in SUPPORTED_SCHEMA_VERSIONS:
-            errors.append(f"schema_version {sv!r} not in supported {sorted(SUPPORTED_SCHEMA_VERSIONS)}")
+        match = re.fullmatch(r"(\d+)\.(\d+)\.(\d+)", str(sv or ""))
+        if not match or int(match.group(1)) != SUPPORTED_SCHEMA_MAJOR:
+            errors.append(
+                f"schema_version {sv!r} is not a supported 1.x semantic version"
+            )
+
+        schema_version = self.schema.get("version")
+        if schema_version != sv:
+            errors.append(
+                f"schema.json version {schema_version!r} does not match manifest {sv!r}"
+            )
 
         for required in ("manifest.json", "schema.json"):
             if not (self.path / required).exists():
@@ -74,6 +98,14 @@ class GenomeBundle:
 
         if not (self.path / "variants.parquet").is_dir():
             errors.append("missing required directory: variants.parquet/")
+
+        profiles = self.manifest.get("profiles") or {}
+        if profiles.get("agent_exploration"):
+            for required in AGENT_EXPLORATION_REQUIRED_PATHS:
+                if not (self.path / required).exists():
+                    errors.append(
+                        f"Agent Exploration Profile missing required path: {required}"
+                    )
 
         # Hash verification
         for rel, meta in self.manifest.get("files", {}).items():

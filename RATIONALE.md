@@ -1,6 +1,6 @@
 # Rationale
 
-This document records the reasoning behind significant design decisions in `.genome/1.0`. It is intentionally argumentative — every decision below was made against credible alternatives, and the alternatives are documented so future revisions can reconsider them.
+This document records the reasoning behind significant design decisions in `.genome/1.x`. It is intentionally argumentative — every decision below was made against credible alternatives, and the alternatives are documented so future revisions can reconsider them.
 
 The intent is twofold: to give external implementers the context they need to evaluate whether each decision was correct, and to make the spec's evolution transparent. Anyone reading a `.genome` bundle should be able to trace any design choice back to the reasoning that produced it.
 
@@ -111,6 +111,24 @@ Short version: when interpretation lives at inference time, every consumer makes
 
 The mitigations against schema overreach (raw underlying fields preserved, rules visible in manifest, public governance) are documented in `SPEC.md` §6 of the research post.
 
+## Why missing annotations are not negative results
+
+**Decision:** v1.1 makes absence semantics and callability explicit. A missing variant, finding, evidence, or PGx row means only that no matching record was retained in that table. A reader may make a site-level negative claim only from an explicit reference genotype or applicable locus-level callability evidence.
+
+**Reasoning:** Annotation tables are lossy views shaped by source coverage, filtering, assay scope, pipeline configuration, and retention policy. Treating an empty lookup as a homozygous-reference result collapses all of those boundaries into a false negative. Callability tables preserve the analytical evidence needed to distinguish “not returned” from “confidently assessed and reference.”
+
+## Why interpretations are separate records
+
+**Decision:** v1.1 adds `interpretations.parquet` with explicit claim type, model matching, evidence snapshot, review status, confirmation requirement, and reviewer metadata.
+
+**Reasoning:** A boolean such as `is_actionable` is useful for deterministic filtering but cannot represent inheritance, penetrance, analytical confidence, guideline basis, or whether a human reviewed the claim. Separating interpretation records prevents an agent from reverse-engineering clinical meaning from unrelated flags while preserving the underlying variant and evidence rows.
+
+## Why agent operability is a profile
+
+**Decision:** the Agent Exploration Profile requires a bundled operating guide, query CLI, catalogue, synonyms, provenance documents, and evaluations, while those files remain optional in the v1.1 core format.
+
+**Reasoning:** these assets materially improve direct exploration in Codex, Claude Code, and future agent systems, but making them new core requirements would break v1.0 conformance under the specification's semantic-version policy. A profile lets issuers promise a maximally self-explaining bundle without forcing every scientific reader to execute or ship agent tooling.
+
 ---
 
 ## Why partition by chromosome, not by gene
@@ -184,4 +202,4 @@ These are open questions. v1.0 takes no position; v1.1 will, based on input from
 
 ---
 
-*Last updated: 1.0.0, April 2026.*
+*Last updated: 1.1.0 draft, August 2026.*

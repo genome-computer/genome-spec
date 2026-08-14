@@ -1,6 +1,6 @@
 {
-  "schema_version": "1.0.0",
-  "pipeline_version": "synthetic-bundle-generator-1.0.0",
+  "schema_version": "1.1.0",
+  "pipeline_version": "synthetic-bundle-generator-1.1.0",
   "genome_build": "GRCh38",
   "generated_at": "2026-04-20T22:44:34.213851+00:00",
   "annotation_sources": {
@@ -77,9 +77,9 @@
   "normalization": "bcftools norm -f GRCh38.fa --atomize",
   "files": {
     "findings.json": {
-      "sha256": "94ff6ad84b6f447e2fb2993d6d426e65888bc39942b6775c70ad290f3dc822db",
+      "sha256": "87c47948d0049967fb7ee31c2ec621bbf097ebac648f075decca33f8adc79dda",
       "rows": null,
-      "bytes": 3038
+      "bytes": 3039
     },
     "gene_index.parquet": {
       "sha256": "de0223cdcbe792a3e4bd1a87b227361b0e00c9bdb9ba676bb1936bb0acd30e8e",
@@ -97,9 +97,9 @@
       "bytes": 5593
     },
     "schema.json": {
-      "sha256": "1ba3b1fdd51b912f12bd46ca24c0b3524a8e899159c081f8154d9a9324183be9",
+      "sha256": "6d07eaa4bacca4bb2c474eacd8e1a658470475fc4a46438432fb4509d0f11615",
       "rows": null,
-      "bytes": 9529
+      "bytes": 21334
     },
     "variants.parquet": {
       "sha256": "6f6029c1821954233787c59428d3a5f403c66b4e6ce59252638b3016d7774b92",

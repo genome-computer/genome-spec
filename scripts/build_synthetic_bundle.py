@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """
-Generate a synthetic .genome/1.0 bundle for testing the spec, the skill,
+Generate a synthetic .genome/1.1 bundle for testing the spec, the skill,
 and downstream tooling. No real human data; values are sampled from
 plausible distributions but not derived from any individual.
 
-Output: examples/synthetic.genome/ directory matching the .genome/1.0 spec.
+Output: examples/synthetic.genome/ directory matching the .genome/1.1 spec.
 """
 
 import json
@@ -20,7 +20,8 @@ import pyarrow.parquet as pq
 # ---------- determinism ----------
 random.seed(42)
 
-OUT = Path("/home/claude/genome-spec/examples/synthetic.genome")
+REPO_ROOT = Path(__file__).resolve().parent.parent
+OUT = REPO_ROOT / "examples" / "synthetic.genome"
 if OUT.exists():
     shutil.rmtree(OUT)
 OUT.mkdir(parents=True)
@@ -438,7 +439,7 @@ pq.write_table(prs_table, OUT / "prs.parquet", compression="zstd")
 # ---------- schema.json ----------
 
 # Copy the spec's schema.json
-schema_src = Path("/home/claude/genome-skill/reference/schema_v1_0_0.json")
+schema_src = REPO_ROOT / "schema.json"
 schema_dst = OUT / "schema.json"
 shutil.copy(schema_src, schema_dst)
 
@@ -469,7 +470,7 @@ pgx_findings = [
 ]
 
 findings_doc = {
-    "schema_version": "1.0.0",
+    "schema_version": "1.1.0",
     "generated_at": datetime.now(timezone.utc).isoformat(),
     "actionable_findings": actionable_findings,
     "pharmacogenomic_findings": pgx_findings,
@@ -499,8 +500,8 @@ acmg_canonical_hash = hashlib.sha256(
 ).hexdigest()
 
 manifest = {
-    "schema_version": "1.0.0",
-    "pipeline_version": "synthetic-bundle-generator-1.0.0",
+    "schema_version": "1.1.0",
+    "pipeline_version": "synthetic-bundle-generator-1.1.0",
     "genome_build": "GRCh38",
     "generated_at": datetime.now(timezone.utc).isoformat(),
     "annotation_sources": {
