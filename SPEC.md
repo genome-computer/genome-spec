@@ -245,7 +245,7 @@ One row per (sample, normalised variant). v1.0 is single-sample.
 |---|---|---|---|
 | `gt` | list<int8> | yes | Allele indices, e.g. `[0, 1]` for het, `[1, 1]` for hom alt. |
 | `phased` | bool | yes | Whether the genotype is phased. |
-| `zygosity` | dictionary<string> | yes | `hom_ref`, `het`, `hom_alt`. |
+| `zygosity` | dictionary<string> | yes | `hom_ref`, `het`, `hom_alt`, or `hemizygous` for a non-reference haploid call. |
 | `allele_balance` | float32 (nullable) | no | Allele balance for hets (sanity check). |
 
 #### 6.1.4 `gene` (struct)

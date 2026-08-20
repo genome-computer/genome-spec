@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [1.1.0] — 2026-08-14 (draft)
 
+### Fixed
+
+- Added the `hemizygous` zygosity value already emitted for haploid X, Y, and mitochondrial calls to the schema contract.
+
 ### Added
 
 - Optional `clinical_findings.parquet`, `clinical_evidence.parquet`, `interpretations.parquet`, `gwas_associations.parquet`, `callability.parquet`, and `callable_regions.parquet` tables.

@@ -30,7 +30,7 @@
       "properties": {
         "gt": {"type": "array", "items": {"type": "integer"}, "minItems": 1, "maxItems": 2},
         "phased": {"type": "boolean"},
-        "zygosity": {"enum": ["hom_ref", "het", "hom_alt"]},
+        "zygosity": {"enum": ["hom_ref", "het", "hom_alt", "hemizygous"]},
         "allele_balance": {"type": ["number", "null"]}
       }
     },

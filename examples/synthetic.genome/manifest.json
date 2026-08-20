@@ -97,9 +97,9 @@
       "bytes": 5593
     },
     "schema.json": {
-      "sha256": "6d07eaa4bacca4bb2c474eacd8e1a658470475fc4a46438432fb4509d0f11615",
+      "sha256": "cc9c588858a3366a270064cbe610dd7f1b333394dabba07cbb88f39fd91f7356",
       "rows": null,
-      "bytes": 21334
+      "bytes": 21348
     },
     "variants.parquet": {
       "sha256": "6f6029c1821954233787c59428d3a5f403c66b4e6ce59252638b3016d7774b92",
